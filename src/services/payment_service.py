@@ -1,92 +1,13 @@
-import logging
-import re
-import json
 from datetime import datetime, timezone
 
+from src.utils.logging_config import get_logger
+from src.utils.pagination import paginate_results
+from src.utils.response import format_api_response, format_error_response
+from src.utils.retry import retry_operation
+from src.utils.sanitization import sanitize_string
+from src.utils.validation import validate_email
 
-logger = logging.getLogger(__name__)
-handler = logging.StreamHandler()
-formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
-handler.setFormatter(formatter)
-logger.addHandler(handler)
-logger.setLevel(logging.INFO)
-
-
-def validate_email(email):
-    if not email or not isinstance(email, str):
-        return False
-    pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-    return bool(re.match(pattern, email))
-
-
-def sanitize_string(value):
-    if not isinstance(value, str):
-        return ""
-    value = value.strip()
-    value = re.sub(r"<[^>]*>", "", value)
-    value = re.sub(r"\s+", " ", value)
-    return value
-
-
-def format_api_response(data, status="success", message=None):
-    response = {
-        "status": status,
-        "data": data,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    }
-    if message:
-        response["message"] = message
-    return json.dumps(response)
-
-
-def format_error_response(error_message, error_code=None, status="error"):
-    response = {
-        "status": status,
-        "error": {
-            "message": error_message,
-        },
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    }
-    if error_code:
-        response["error"]["code"] = error_code
-    return json.dumps(response)
-
-
-def paginate_results(items, page=1, per_page=20):
-    if page < 1:
-        page = 1
-    if per_page < 1:
-        per_page = 20
-    if per_page > 100:
-        per_page = 100
-    total = len(items)
-    start = (page - 1) * per_page
-    end = start + per_page
-    paginated_items = items[start:end]
-    return {
-        "items": paginated_items,
-        "page": page,
-        "per_page": per_page,
-        "total": total,
-        "total_pages": (total + per_page - 1) // per_page,
-    }
-
-
-def retry_operation(func, max_retries=3, delay=1.0):
-    import time
-
-    last_exception = None
-    for attempt in range(max_retries):
-        try:
-            return func()
-        except Exception as e:
-            last_exception = e
-            logger.warning(
-                "Attempt %d/%d failed: %s", attempt + 1, max_retries, str(e)
-            )
-            if attempt < max_retries - 1:
-                time.sleep(delay * (2**attempt))
-    raise last_exception
+logger = get_logger(__name__)
 
 
 def validate_card_number(card_number):
@@ -95,7 +16,6 @@ def validate_card_number(card_number):
     cleaned = card_number.replace(" ", "").replace("-", "")
     if not cleaned.isdigit() or len(cleaned) not in (13, 14, 15, 16):
         return False
-    # Luhn algorithm
     total = 0
     reverse_digits = cleaned[::-1]
     for i, digit in enumerate(reverse_digits):
