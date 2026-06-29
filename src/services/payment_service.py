@@ -5,6 +5,7 @@ from src.utils.pagination import paginate_results
 from src.utils.response import format_api_response, format_error_response
 from src.utils.retry import retry_operation
 from src.utils.sanitization import sanitize_string
+from src.utils.security import mask_card_number
 from src.utils.validation import validate_email
 
 logger = get_logger(__name__)
@@ -35,7 +36,11 @@ def validate_payment_amount(amount):
 
 
 def process_payment(data):
-    logger.info("Processing payment for order: %s", data.get("order_id"))
+    logger.info(
+        "Processing payment for order: %s, card: %s",
+        data.get("order_id"),
+        mask_card_number(data.get("card_number", "")),
+    )
 
     order_id = data.get("order_id", "")
     amount = data.get("amount", 0)

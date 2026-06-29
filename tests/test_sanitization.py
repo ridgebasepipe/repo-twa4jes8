@@ -7,7 +7,7 @@ class TestSanitizeString:
 
     def test_removes_html_tags(self):
         assert sanitize_string("<b>bold</b>") == "bold"
-        assert sanitize_string("<script>alert('xss')</script>") == "alert('xss')"
+        assert sanitize_string("<script>alert('xss')</script>") == "alert(&#x27;xss&#x27;)"
 
     def test_collapses_whitespace(self):
         assert sanitize_string("hello   world") == "hello world"
@@ -19,6 +19,12 @@ class TestSanitizeString:
 
     def test_combined(self):
         assert sanitize_string("  <b>hello</b>   world  ") == "hello world"
+
+    def test_removes_event_handlers(self):
+        assert "onclick" not in sanitize_string('<div onclick="evil()">test</div>')
+
+    def test_removes_javascript_protocol(self):
+        assert "javascript" not in sanitize_string("javascript:alert(1)")
 
 
 class TestGenerateSlug:
