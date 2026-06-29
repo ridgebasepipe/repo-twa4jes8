@@ -1,4 +1,3 @@
-import json
 from datetime import datetime, timezone
 
 from src.utils.logging_config import get_logger
@@ -21,7 +20,7 @@ def get_user(user_id):
 
 
 def create_user(data):
-    logger.info("Creating user with data: %s", json.dumps(data))
+    logger.info("Creating user with email: %s", data.get("email", ""))
 
     name = sanitize_string(data.get("name", ""))
     email = data.get("email", "")

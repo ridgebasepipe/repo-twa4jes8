@@ -1,3 +1,4 @@
+import html
 import re
 
 
@@ -5,8 +6,11 @@ def sanitize_string(value):
     if not isinstance(value, str):
         return ""
     value = value.strip()
-    value = re.sub(r"<[^>]*>", "", value)
+    value = re.sub(r"<[^>]*?>", "", value)
+    value = re.sub(r"on\w+\s*=", "", value, flags=re.IGNORECASE)
+    value = re.sub(r"javascript\s*:", "", value, flags=re.IGNORECASE)
     value = re.sub(r"\s+", " ", value)
+    value = html.escape(value, quote=True)
     return value
 
 

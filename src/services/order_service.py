@@ -1,4 +1,3 @@
-import json
 from datetime import datetime, timezone
 
 from src.utils.logging_config import get_logger
@@ -32,7 +31,7 @@ def get_order(order_id):
 
 
 def create_order(data):
-    logger.info("Creating order with data: %s", json.dumps(data))
+    logger.info("Creating order for user: %s", data.get("user_id", ""))
 
     user_id = data.get("user_id", "")
     items = data.get("items", [])

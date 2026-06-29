@@ -2,3 +2,10 @@ __pycache__/
 *.pyc
 *.pyo
 .pytest_cache/
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+*.key
+*.pem

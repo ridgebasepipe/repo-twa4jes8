@@ -1,4 +1,3 @@
-import json
 from datetime import datetime, timezone
 
 from src.utils.logging_config import get_logger
@@ -31,7 +30,7 @@ def get_product(product_id):
 
 
 def create_product(data):
-    logger.info("Creating product with data: %s", json.dumps(data))
+    logger.info("Creating product: %s", data.get("name", ""))
 
     name = sanitize_string(data.get("name", ""))
     description = sanitize_string(data.get("description", ""))
