@@ -38,6 +38,18 @@ class TestRedactSensitiveFields:
         assert result["user"]["name"] == "john"
         assert result["user"]["token"] == "[REDACTED]"
 
+    def test_redacts_list_of_dicts(self):
+        data = {"users": [{"name": "john", "password": "secret"}, {"name": "jane"}]}
+        result = redact_sensitive_fields(data)
+        assert result["users"][0]["password"] == "[REDACTED]"
+        assert result["users"][0]["name"] == "john"
+        assert result["users"][1]["name"] == "jane"
+
+    def test_list_with_non_dict_items(self):
+        data = {"tags": ["a", "b", "c"]}
+        result = redact_sensitive_fields(data)
+        assert result["tags"] == ["a", "b", "c"]
+
     def test_non_dict_passthrough(self):
         assert redact_sensitive_fields("hello") == "hello"
         assert redact_sensitive_fields(123) == 123
